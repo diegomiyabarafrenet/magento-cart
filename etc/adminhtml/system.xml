@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <section id="miyabara_cart" translate="label" type="text" sortOrder="200" showInDefault="1" showInWebsite="1" showInStore="1">
+            <label>Miyabara Cart</label>
+            <tab>general</tab>
+            <resource>Magento_Config::config</resource>
+            <group id="general" translate="label" type="text" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Estimativa de Frete no Carrinho</label>
+                <field id="show_country_field" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Exibir campo País</label>
+                    <comment>Quando desabilitado, o país configurado abaixo é enviado silenciosamente e o campo não aparece para o cliente.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="default_country" translate="label comment" type="select" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>País padrão</label>
+                    <comment>País usado quando o campo País está oculto, ou pré-selecionado quando está visível.</comment>
+                    <source_model>Miyabara\Cart\Model\Config\Source\AllowedCountries</source_model>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

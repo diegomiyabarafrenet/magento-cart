@@ -1,0 +1,22 @@
+{
+    "name": "miyabara/module-cart",
+    "description": "Adapts the Magento 2 shopping cart shipping estimation UI for Brazilian storefronts (Brazil/Mexico/Colombia): shows only country and postcode, silently resolving the region from the postcode.",
+    "type": "magento2-module",
+    "license": "OSL-3.0",
+    "require": {
+        "php": "~8.2.0||~8.3.0||~8.4.0",
+        "magento/module-checkout": "*",
+        "magento/module-directory": "*",
+        "magento/module-quote": "*",
+        "magento/module-config": "*",
+        "magento/module-store": "*"
+    },
+    "autoload": {
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "Miyabara\\Cart\\": ""
+        }
+    }
+}
