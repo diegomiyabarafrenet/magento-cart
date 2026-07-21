@@ -39,7 +39,15 @@ class ShippingEstimation implements LayoutProcessorInterface
         }
 
         if (isset($fields['region_id'])) {
+            // Magento_Ui/js/form/element/region re-asserts its own visibility based on the
+            // store's default country (see Magento_Ui/view/base/web/js/form/element/region.js
+            // hideRegion()/update()), overriding a static visible:false here. Swapping the
+            // component to a plain abstract field removes that self-managed show/hide logic,
+            // so the field stays hidden regardless of country and only reflects the region_id
+            // we set silently from the postcode lookup.
+            $fields['region_id']['component'] = 'Magento_Ui/js/form/element/abstract';
             $fields['region_id']['visible'] = false;
+            $fields['region_id']['filterBy'] = null;
         }
 
         if (isset($fields['region'])) {
