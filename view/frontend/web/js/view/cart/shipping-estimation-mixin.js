@@ -2,6 +2,13 @@
  * Silently resolves the shipping address' region (state) from the postcode (CEP) on the
  * cart page's shipping estimation form, since the region field is always kept hidden
  * (see Miyabara\Cart\Model\LayoutProcessor\ShippingEstimation).
+ *
+ * Also force-corrects the country when the country field is hidden: the estimation form
+ * resolves its initial address from the customer's saved/quote address (see
+ * Magento_Checkout/js/view/cart/shipping-estimation.js -> resolveEstimationAddress()),
+ * which can carry a non-default country (e.g. a customer account address in the US) even
+ * though the shopper has no visible way to change it. Left uncorrected, that stale country
+ * gets submitted alongside a BR postcode and Frenet silently returns zero rates for it.
  */
 define([
     'jquery',
@@ -9,6 +16,8 @@ define([
     'mage/url'
 ], function ($, registry, url) {
     'use strict';
+
+    var config = window.checkoutConfig && window.checkoutConfig.miyabaraCart || {};
 
     return function (target) {
         return target.extend({
@@ -21,7 +30,8 @@ define([
                 this._super();
 
                 registry.async('checkoutProvider')(function (checkoutProvider) {
-                    checkoutProvider.on('shippingAddress', this.miyabaraOnShippingAddressChange.bind(this));
+                    this.miyabaraEnforceFixedCountry(checkoutProvider.get('shippingAddress'), checkoutProvider);
+                    checkoutProvider.on('shippingAddress', this.miyabaraOnShippingAddressChange.bind(this, checkoutProvider));
                 }.bind(this));
 
                 return this;
@@ -29,8 +39,36 @@ define([
 
             /**
              * @param {Object} shippingAddressData
+             * @param {Object} checkoutProvider
              */
-            miyabaraOnShippingAddressChange: function (shippingAddressData) {
+            miyabaraEnforceFixedCountry: function (shippingAddressData, checkoutProvider) {
+                if (config.countryFieldVisible ||
+                    !config.defaultCountry ||
+                    !shippingAddressData ||
+                    shippingAddressData.country_id === config.defaultCountry
+                ) {
+                    return false;
+                }
+
+                checkoutProvider.set(
+                    'shippingAddress',
+                    $.extend({}, shippingAddressData, {country_id: config.defaultCountry})
+                );
+
+                return true;
+            },
+
+            /**
+             * @param {Object} checkoutProvider
+             * @param {Object} shippingAddressData
+             */
+            miyabaraOnShippingAddressChange: function (checkoutProvider, shippingAddressData) {
+                if (this.miyabaraEnforceFixedCountry(shippingAddressData, checkoutProvider)) {
+                    // shippingAddress was just corrected, which re-triggers this handler with
+                    // the fixed country - nothing further to do on this stale pass
+                    return;
+                }
+
                 var postcode = String(shippingAddressData.postcode || '').replace(/\D/g, '');
 
                 if (postcode.length !== 8 ||
