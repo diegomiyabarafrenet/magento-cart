@@ -1,0 +1,16 @@
+{
+    "name": "frenet/theme-frontend-frenet",
+    "description": "Frenet storefront theme for Magento 2, built on the Frenet brand design system (child of Magento/blank).",
+    "type": "magento2-theme",
+    "version": "2.1.0",
+    "license": "OSL-3.0",
+    "require": {
+        "php": "~8.2.0||~8.3.0||~8.4.0",
+        "magento/theme-frontend-blank": "*"
+    },
+    "autoload": {
+        "files": [
+            "registration.php"
+        ]
+    }
+}
